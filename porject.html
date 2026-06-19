@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Калькулятор рецептов</title>
+    <style>
+        /* ===== Базовые стили ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f8f6f2;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #6b6b6b;
+            --accent: #c17b5e;
+            --accent-light: #e8d5c8;
+            --border: #e8e4de;
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.06);
+            --radius: 16px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.dark {
+            --bg: #1a1a1a;
+            --card-bg: #2a2a2a;
+            --text-primary: #f0ede8;
+            --text-secondary: #a8a8a8;
+            --accent: #d4a088;
+            --accent-light: #3d3330;
+            --border: #3a3a3a;
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            transition: background var(--transition), color var(--transition);
+            margin: 0;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 720px;
+        }
+
+        /* ===== Хедер ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding: 0 4px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-light);
+            border-color: var(--accent);
+        }
+
+        /* ===== Навигация по страницам ===== */
+        .page-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .page-nav .btn-page {
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition);
+            min-width: 44px;
+            text-align: center;
+        }
+
+        .page-nav .btn-page:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .page-nav .btn-page.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .page-nav .btn-page .emoji {
+            margin-right: 4px;
+        }
+
+        /* ===== Карточка рецепта ===== */
+        .recipe-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        .recipe-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .recipe-title {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .recipe-title span {
+            color: var(--text-secondary);
+            font-weight: 400;
+            font-size: 20px;
+        }
+
+        .recipe-badge {
+            background: var(--accent-light);
+            color: var(--accent);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* ===== Ингредиенты ===== */
+        .ingredients-section {
+            margin: 24px 0;
+        }
+
+        .ingredients-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .ingredient-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .ingredient-list li {
+            background: var(--bg);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            color: var(--text-primary);
+        }
+
+        .ingredient-list li .amount {
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        /* ===== Контролы порций ===== */
+        .portions-control {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: var(--bg);
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-top: 8px;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .portions-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .portions-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .portions-group input {
+            width: 80px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-size: 16px;
+            font-weight: 500;
+            text-align: center;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .portions-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(193, 123, 94, 0.15);
+        }
+
+        .portions-group input::-webkit-inner-spin-button {
+            opacity: 0.5;
+        }
+
+        .error-message {
+            color: #e06060;
+            font-size: 13px;
+            font-weight: 500;
+            min-height: 20px;
+        }
+
+        /* ===== Кнопки ===== */
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(193, 123, 94, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-light);
+            border-color: var(--accent);
+        }
+
+        .btn-icon {
+            font-size: 16px;
+        }
+
+        /* ===== Свой рецепт ===== */
+        .custom-section {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px 28px;
+            border: 1px solid var(--border);
+            margin-top: 16px;
+            transition: var(--transition);
+        }
+
+        .custom-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .custom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .custom-grid .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .custom-grid input {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: var(--transition);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .custom-grid input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(193, 123, 94, 0.12);
+        }
+
+        .custom-grid input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        .custom-status {
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .custom-status.success {
+            color: #5cb85c;
+        }
+
+        .custom-status.error {
+            color: #e06060;
+        }
+
+        /* ===== Футер ===== */
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            opacity: 0.6;
+            letter-spacing: 0.3px;
+        }
+
+        /* ===== Адаптив ===== */
+        @media (max-width: 600px) {
+            .recipe-card { padding: 24px; }
+            .portions-control { flex-direction: column; align-items: stretch; }
+            .portions-group { min-width: unset; }
+            .custom-grid { grid-template-columns: 1fr; }
+            .custom-grid .full-width { grid-column: 1; }
+            .recipe-title { font-size: 22px; }
+            .header { margin-bottom: 20px; }
+            .page-nav .btn-page { padding: 6px 14px; font-size: 12px; }
+        }
+
+        @media (max-width: 400px) {
+            body { padding: 12px; }
+            .recipe-card { padding: 18px; }
+            .actions .btn { flex: 1; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+
+    <!-- ===== Хедер ===== -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🍳</div>
+            <span>Рецепты</span>
+        </div>
+        <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
+            🌙
+        </button>
+    </header>
+
+    <!-- ===== Навигация по 5 страницам ===== -->
+    <div class="page-nav" id="pageNav">
+        <button class="btn-page active" data-page="0">🍚 Овсянка</button>
+        <button class="btn-page" data-page="1">🍗 Гречка</button>
+        <button class="btn-page" data-page="2">🍳 Омлет</button>
+        <button class="btn-page" data-page="3">🥗 Салат</button>
+        <button class="btn-page" data-page="4">🍜 Суп</button>
+    </div>
+
+    <!-- ===== Карточка рецепта ===== -->
+    <div class="recipe-card" id="recipeCard">
+        <div class="recipe-header">
+            <h2 class="recipe-title" id="recipeTitle">
+                Овсянка <span>🍚</span>
+            </h2>
+            <span class="recipe-badge" id="recipeBadge">● 2 порции</span>
+        </div>
+
+        <div class="ingredients-section">
+            <div class="ingredients-label">Ингредиенты</div>
+            <ul class="ingredient-list" id="ingredientList">
+                <li>Овсяные хлопья <span class="amount">80 г</span></li>
+                <li>Молоко <span class="amount">200 мл</span></li>
+                <li>Банан <span class="amount">1 шт</span></li>
+                <li>Мёд <span class="amount">15 г</span></li>
+            </ul>
+        </div>
+
+        <div class="portions-control">
+            <div class="portions-group">
+                <label>Базовые</label>
+                <input type="number" id="basePortions" value="2" step="0.5" min="0.5" />
+            </div>
+            <div class="portions-group">
+                <label>Желаемые</label>
+                <input type="number" id="targetPortions" value="3" step="0.5" min="0.5" />
+            </div>
+            <div class="error-message" id="portionsError"></div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="recalcBtn">
+                <span class="btn-icon">⟳</span> Пересчитать
+            </button>
+            <button class="btn btn-secondary" id="saveRecipeBtn">
+                <span class="btn-icon">☆</span> Сохранить
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== Свой рецепт ===== -->
+    <div class="custom-section">
+        <div class="custom-title">✏️ Создать свой рецепт</div>
+        <div class="custom-grid">
+            <input type="text" id="customName" placeholder="Название" />
+            <input type="number" id="customBase" placeholder="Порций" value="2" step="0.5" min="0.5" />
+            <input type="text" id="customIngredients" placeholder="Ингредиенты: мука 200г, яйцо 2шт" class="full-width" />
+        </div>
+        <button class="btn btn-primary" id="addCustomBtn" style="margin-top:12px; width:100%; justify-content:center;">
+            ➕ Добавить рецепт
+        </button>
+        <div class="custom-status" id="customStatus"></div>
+    </div>
+
+    <div class="footer">5 рецептов • минимализм • тёмная тема • сохранение</div>
+</div>
+
+<script>
+    (function() {
+        // ===== 5 ГОТОВЫХ РЕЦЕПТОВ =====
+        const RECIPES = [
+            {
+                name: 'Овсянка',
+                icon: '🍚',
+                basePortions: 2,
+                ingredients: [
+                    { name: 'Овсяные хлопья', amount: 80, unit: 'г' },
+                    { name: 'Молоко', amount: 200, unit: 'мл' },
+                    { name: 'Банан', amount: 1, unit: 'шт' },
+                    { name: 'Мёд', amount: 15, unit: 'г' }
+                ]
+            },
+            {
+                name: 'Гречка с курицей',
+                icon: '🍗',
+                basePortions: 3,
+                ingredients: [
+                    { name: 'Гречка', amount: 150, unit: 'г' },
+                    { name: 'Куриное филе', amount: 300, unit: 'г' },
+                    { name: 'Лук', amount: 1, unit: 'шт' },
+                    { name: 'Морковь', amount: 1, unit: 'шт' },
+                    { name: 'Масло', amount: 20, unit: 'мл' }
+                ]
+            },
+            {
+                name: 'Омлет',
+                icon: '🍳',
+                basePortions: 2,
+                ingredients: [
+                    { name: 'Яйца', amount: 4, unit: 'шт' },
+                    { name: 'Молоко', amount: 100, unit: 'мл' },
+                    { name: 'Сыр', amount: 50, unit: 'г' },
+                    { name: 'Масло', amount: 15, unit: 'г' }
+                ]
+            },
+            {
+                name: 'Салат Цезарь',
+                icon: '🥗',
+                basePortions: 2,
+                ingredients: [
+                    { name: 'Курица', amount: 200, unit: 'г' },
+                    { name: 'Салат Айсберг', amount: 1, unit: 'шт' },
+                    { name: 'Пармезан', amount: 50, unit: 'г' },
+                    { name: 'Сухарики', amount: 40, unit: 'г' },
+                    { name: 'Соус Цезарь', amount: 60, unit: 'мл' }
+                ]
+            },
+            {
+                name: 'Суп куриный',
+                icon: '🍜',
+                basePortions: 4,
+                ingredients: [
+                    { name: 'Курица', amount: 500, unit: 'г' },
+                    { name: 'Картофель', amount: 3, unit: 'шт' },
+                    { name: 'Морковь', amount: 1, unit: 'шт' },
+                    { name: 'Лук', amount: 1, unit: 'шт' },
+                    { name: 'Лапша', amount: 80, unit: 'г' },
+                    { name: 'Зелень', amount: 20, unit: 'г' }
+                ]
+            }
+        ];
+
+        let currentPage = 0;
+        let customRecipes = [];
+        let activeRecipe = null;
+
+        // ===== DOM =====
+        const recipeTitle = document.getElementById('recipeTitle');
+        const recipeBadge = document.getElementById('recipeBadge');
+        const ingredientList = document.getElementById('ingredientList');
+        const baseInput = document.getElementById('basePortions');
+        const targetInput = document.getElementById('targetPortions');
+        const errorSpan = document.getElementById('portionsError');
+        const recalcBtn = document.getElementById('recalcBtn');
+        const saveBtn = document.getElementById('saveRecipeBtn');
+        const themeToggle = document.getElementById('themeToggle');
+
+        const customName = document.getElementById('customName');
+        const customIngredients = document.getElementById('customIngredients');
+        const customBase = document.getElementById('customBase');
+        const addCustomBtn = document.getElementById('addCustomBtn');
+        const customStatus = document.getElementById('customStatus');
+
+        // ===== СОХРАНЕНИЕ =====
+        function saveState() {
+            const state = {
+                theme: document.body.classList.contains('dark') ? 'dark' : 'light',
+                customRecipes: customRecipes,
+                currentPage: currentPage,
+                basePortions: baseInput.value,
+                targetPortions: targetInput.value
+            };
+            localStorage.setItem('recipeApp_state', JSON.stringify(state));
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('recipeApp_state');
+                if (saved) {
+                    const state = JSON.parse(saved);
+                    if (state.theme === 'dark') document.body.classList.add('dark');
+                    if (state.customRecipes) customRecipes = state.customRecipes;
+                    if (state.currentPage !== undefined && state.currentPage < RECIPES.length) {
+                        currentPage = state.currentPage;
+                    }
+                    if (state.basePortions) baseInput.value = state.basePortions;
+                    if (state.targetPortions) targetInput.value = state.targetPortions;
+                }
+            } catch (e) {}
+        }
+
+        // ===== ОТОБРАЖЕНИЕ =====
+        function renderRecipe(recipe, pageIndex) {
+            if (!recipe) return;
+            activeRecipe = recipe;
+            const icon = recipe.icon || '🍽️';
+            recipeTitle.innerHTML = `${recipe.name} <span>${icon}</span>`;
+            recipeBadge.textContent = `● ${recipe.basePortions} порции`;
+
+            ingredientList.innerHTML = recipe.ingredients.map(ing =>
+                `<li>${ing.name} <span class="amount">${ing.amount} ${ing.unit}</span></li>`
+            ).join('');
+
+            baseInput.value = recipe.basePortions || 2;
+
+            // Обновляем активную страницу
+            document.querySelectorAll('#pageNav .btn-page').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === pageIndex);
+            });
+
+            errorSpan.textContent = '';
+            saveState();
+        }
+
+        function getCurrentRecipe() {
+            if (currentPage >= 0 && currentPage < RECIPES.length) {
+                return RECIPES[currentPage];
+            }
+            return RECIPES[0];
+        }
+
+        // ===== ПЕРЕСЧЁТ =====
+        function recalculate() {
+            let base = parseFloat(baseInput.value);
+            let target = parseFloat(targetInput.value);
+
+            if (isNaN(base) || base <= 0) {
+                errorSpan.textContent = '❌ Базовые порции > 0';
+                return;
+            }
+            if (isNaN(target) || target <= 0) {
+                errorSpan.textContent = '❌ Желаемые порции > 0';
+                return;
+            }
+            errorSpan.textContent = '';
+
+            const recipe = getCurrentRecipe();
+            if (!recipe) return;
+
+            const factor = target / base;
+            const newIngredients = recipe.ingredients.map(ing => ({
+                name: ing.name,
+                amount: ing.amount * factor,
+                unit: ing.unit
+            }));
+
+            ingredientList.innerHTML = newIngredients.map(ing => {
+                const val = Number.isInteger(ing.amount) ? ing.amount : ing.amount.toFixed(1);
+                return `<li>${ing.name} <span class="amount">${val} ${ing.unit}</span></li>`;
+            }).join('');
+
+            recipeBadge.textContent = `● ${target} порции`;
+            saveState();
+        }
+
+        // ===== ЗАГРУЗКА СТРАНИЦЫ =====
+        function loadPage(index) {
+            if (index < 0 || index >= RECIPES.length) return;
+            currentPage = index;
+            const recipe = RECIPES[index];
+            renderRecipe(recipe, index);
+            recalculate();
+        }
+
+        // ===== ДОБАВЛЕНИЕ СВОЕГО =====
+        function addCustomRecipe() {
+            const name = customName.value.trim();
+            const raw = customIngredients.value.trim();
+            const base = parseFloat(customBase.value);
+
+            if (!name) { setStatus('Введите название', 'error'); return; }
+            if (!raw) { setStatus('Введите ингредиенты', 'error'); return; }
+            if (isNaN(base) || base <= 0) { setStatus('Базовые порции > 0', 'error'); return; }
+
+            const parts = raw.split(',').map(s => s.trim()).filter(s => s);
+            const ingredients = parts.map(part => {
+                const match = part.match(/([\d.]+)\s*([а-яА-Яa-zA-Z]+)?$/);
+                if (!match) return { name: part, amount: 1, unit: 'шт' };
+                const amount = parseFloat(match[1]);
+                const unit = match[2] || 'шт';
+                const name = part.replace(/[\d.]+\s*[а-яА-Яa-zA-Z]+$/, '').trim() || part;
+                return { name, amount, unit };
+            });
+
+            // Добавляем кастомный рецепт в конец списка (как 6-й)
+            const newRecipe = {
+                name: name,
+                icon: '⭐',
+                basePortions: base,
+                ingredients: ingredients
+            };
+
+            RECIPES.push(newRecipe);
+            currentPage = RECIPES.length - 1;
+            
+            // Обновляем навигацию
+            updatePageNav();
+            
+            renderRecipe(newRecipe, currentPage);
+            recalculate();
+            setStatus(`✅ "${name}" добавлен!`, 'success');
+            customName.value = '';
+            customIngredients.value = '';
+            customBase.value = '2';
+            saveState();
+        }
+
+        function updatePageNav() {
+            const nav = document.getElementById('pageNav');
+            nav.innerHTML = '';
+            RECIPES.forEach((recipe, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-page' + (index === currentPage ? ' active' : '');
+                btn.dataset.page = index;
+                btn.innerHTML = `${recipe.icon || '🍽️'} ${recipe.name}`;
+                btn.addEventListener('click', function() {
+                    const page = parseInt(this.dataset.page);
+                    if (!isNaN(page) && page >= 0 && page < RECIPES.length) {
+                        loadPage(page);
+                    }
+                });
+                nav.appendChild(btn);
+            });
+        }
+
+        function setStatus(msg, type) {
+            customStatus.textContent = msg;
+            customStatus.className = 'custom-status ' + (type || '');
+        }
+
+        // ===== ИНИЦИАЛИЗАЦИЯ =====
+        function init() {
+            loadState();
+
+            // Тема
+            if (document.body.classList.contains('dark')) {
+                themeToggle.textContent = '☀️';
+            } else {
+                themeToggle.textContent = '🌙';
+            }
+
+            // Обновляем навигацию с учётом возможных кастомных рецептов
+            updatePageNav();
+
+            // Загружаем сохранённую страницу или первую
+            if (currentPage >= 0 && currentPage < RECIPES.length) {
+                loadPage(currentPage);
+            } else {
+                loadPage(0);
+            }
+
+            // ===== СОБЫТИЯ =====
+            recalcBtn.addEventListener('click', recalculate);
+
+            saveBtn.addEventListener('click', () => {
+                saveState();
+                setStatus('💾 Рецепт сохранён', 'success');
+                setTimeout(() => setStatus('', ''), 2000);
+            });
+
+            addCustomBtn.addEventListener('click', addCustomRecipe);
+
+            themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark');
+                themeToggle.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+                saveState();
+            });
+
+            [baseInput, targetInput].forEach(input => {
+                input.addEventListener('change', recalculate);
+                input.addEventListener('blur', recalculate);
+            });
+
+            // Enter на полях
+            document.querySelectorAll('input').forEach(inp => {
+                inp.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') recalculate();
+                });
+            });
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
